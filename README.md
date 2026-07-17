@@ -5,9 +5,7 @@ aprovado com o time.
 
 ## Como subir o ambiente
 
-```bash
 docker compose up
-```
 
 Isso sobe:
 - **Postgres** (`localhost:5432`) — user/senha/db: `antifraude` / `antifraude` / `antifraude_db`
@@ -23,7 +21,6 @@ comentados. Conforme cada um for sendo desenvolvido, basta:
 
 ## Estrutura
 
-```
 .
 ├── docker-compose.yml
 ├── services/
@@ -31,7 +28,6 @@ comentados. Conforme cada um for sendo desenvolvido, basta:
 │   ├── quarantine-service/      # Python 3.12 + FastAPI (orquestrador SAGA)
 │   ├── notification-service/    # Node.js + NestJS
 │   └── admin-panel/             # React + TypeScript + Tailwind
-```
 
 ## Stack (referência rápida)
 
