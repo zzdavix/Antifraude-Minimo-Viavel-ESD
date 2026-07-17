@@ -21,13 +21,22 @@ comentados. Conforme cada um for sendo desenvolvido, basta:
 
 ## Estrutura
 
-.
+
+```text
+
+
+
 ├── docker-compose.yml
+├── .env.example
+├── README.md
 ├── services/
 │   ├── scoring-service/         # Python 3.12 + FastAPI
-│   ├── quarantine-service/      # Python 3.12 + FastAPI (orquestrador SAGA)
+│   ├── quarantine-service/      # Python 3.12 + FastAPI (orquestrador da SAGA)
 │   ├── notification-service/    # Node.js + NestJS
-│   └── admin-panel/             # React + TypeScript + Tailwind
+│   └── admin-panel/             # React + TypeScript + Tailwind CSS
+└── docs/
+
+```
 
 ## Stack (referência rápida)
 
