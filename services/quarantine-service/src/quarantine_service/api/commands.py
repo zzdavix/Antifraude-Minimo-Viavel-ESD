@@ -15,6 +15,11 @@ class ReleaseRequest(BaseModel):
     reason: str
 
 
+class ManualBlockRequest(BaseModel):
+    analyst: str
+    notes: str
+
+
 class FlagUpdateRequest(BaseModel):
     value: dict
     updated_by: str
@@ -60,6 +65,31 @@ def release_case(case_id: uuid.UUID, body: ReleaseRequest) -> dict:
         )
 
         return {"case_id": str(case.case_id), "status": case.status, "released_at": case.closed_at.isoformat()}
+
+
+@router.post("/api/v1/quarantine/{case_id}/manual-block")
+def confirm_manual_block(case_id: uuid.UUID, body: ManualBlockRequest) -> dict:
+    with session_scope() as session:
+        try:
+            case = read_model_repo.manual_block_case(session, case_id, analyst=body.analyst, notes=body.notes)
+        except read_model_repo.CaseNotManualBlockableError as exc:
+            raise HTTPException(
+                status_code=409, detail=f"case is in status {exc.status}, cannot be manually blocked"
+            ) from exc
+        if case is None:
+            raise HTTPException(status_code=404, detail="case not found")
+
+        event_store_repo.append_event(
+            session,
+            aggregate_type="quarantine_case",
+            aggregate_id=str(case_id),
+            player_id=case.player_id,
+            event_type="PLAYER_MANUALLY_BLOCKED",
+            payload={"case_id": str(case_id), "analyst": body.analyst, "notes": body.notes},
+            metadata={"source_service": "quarantine-service"},
+        )
+
+        return {"case_id": str(case.case_id), "status": case.status, "resolved_at": case.closed_at.isoformat()}
 
 
 @router.put("/api/v1/flags/{key}")

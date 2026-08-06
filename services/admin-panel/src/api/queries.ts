@@ -10,7 +10,7 @@ export interface SagaStep {
 export interface QuarantineCase {
   case_id: string
   player_id: string
-  status: 'PENDING_BLOCK' | 'BLOCKED' | 'COMPENSATED' | 'RELEASED'
+  status: 'PENDING_BLOCK' | 'BLOCKED' | 'COMPENSATED' | 'MANUALLY_BLOCKED' | 'RELEASED'
   score_at_trigger: number
   reason: string
   saga_state: SagaStep[]
@@ -27,4 +27,16 @@ export function getQueue(status?: string): Promise<QuarantineCase[]> {
 
 export function getCase(caseId: string): Promise<QuarantineCase> {
   return request<QuarantineCase>(`/api/v1/quarantine/${caseId}`)
+}
+
+export interface FeatureFlagValue {
+  value?: number
+  enabled?: boolean
+  weight?: number
+}
+
+export type FeatureFlags = Record<string, FeatureFlagValue>
+
+export function getFlags(): Promise<FeatureFlags> {
+  return request<FeatureFlags>('/api/v1/flags')
 }

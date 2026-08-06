@@ -14,9 +14,16 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 app = FastAPI(title="Platform Backend (mock)")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 _restrictions: dict[str, str] = {}
 _chaos_mode: Literal["normal", "fail_all", "timeout", "intermittent"] = "normal"

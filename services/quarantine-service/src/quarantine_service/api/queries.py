@@ -3,7 +3,8 @@ import uuid
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import select
 
-from quarantine_service.infrastructure import read_model_repo
+from quarantine_service.config import settings
+from quarantine_service.infrastructure import feature_flag_repo, read_model_repo
 from quarantine_service.infrastructure.db import session_scope
 from quarantine_service.models.db_models import EventModel, QuarantineCaseModel
 
@@ -23,6 +24,12 @@ def _case_to_dict(case: QuarantineCaseModel) -> dict:
         "released_by": case.released_by,
         "released_reason": case.released_reason,
     }
+
+
+@router.get("/api/v1/flags")
+def list_flags() -> dict:
+    with session_scope() as session:
+        return feature_flag_repo.get_flags(session, settings.feature_flag_cache_ttl_seconds)
 
 
 @router.get("/api/v1/quarantine/queue")

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getQueue, type QuarantineCase } from '../api/queries'
 import { QueueTable } from '../components/QueueTable'
+import { ScenarioRunner } from '../components/ScenarioRunner'
 
-const STATUS_FILTERS = ['', 'PENDING_BLOCK', 'BLOCKED', 'COMPENSATED', 'RELEASED']
+const STATUS_FILTERS = ['', 'PENDING_BLOCK', 'BLOCKED', 'COMPENSATED', 'MANUALLY_BLOCKED', 'RELEASED']
 
 export function QuarantineQueuePage() {
   const [cases, setCases] = useState<QuarantineCase[]>([])
@@ -36,6 +37,8 @@ export function QuarantineQueuePage() {
       <p className="mt-1 text-sm text-gray-500">
         Motor de Antifraude — leitura via CQRS (read_model.quarantine_queue), atualiza a cada 5s.
       </p>
+
+      <ScenarioRunner onCaseLikely={load} />
 
       <div className="mt-4 flex gap-2">
         {STATUS_FILTERS.map((filter) => (

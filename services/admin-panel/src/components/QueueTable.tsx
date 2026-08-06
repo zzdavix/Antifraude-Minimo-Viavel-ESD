@@ -10,7 +10,12 @@ const statusClasses: Record<string, string> = {
   PENDING_BLOCK: 'bg-gray-100 text-gray-800',
   BLOCKED: 'bg-red-100 text-red-800',
   COMPENSATED: 'bg-amber-100 text-amber-800',
+  MANUALLY_BLOCKED: 'bg-blue-100 text-blue-800',
   RELEASED: 'bg-green-100 text-green-800',
+}
+
+const STATUS_LABELS: Record<string, string> = {
+  COMPENSATED: 'COMPENSATED (aguarda ação)',
 }
 
 export function QueueTable({ cases }: Props) {
@@ -42,7 +47,7 @@ export function QueueTable({ cases }: Props) {
                   statusClasses[quarantineCase.status] ?? 'bg-gray-100 text-gray-800'
                 }`}
               >
-                {quarantineCase.status}
+                {STATUS_LABELS[quarantineCase.status] ?? quarantineCase.status}
               </span>
             </td>
             <td className="py-2 pr-4 text-gray-500">{new Date(quarantineCase.opened_at).toLocaleString()}</td>

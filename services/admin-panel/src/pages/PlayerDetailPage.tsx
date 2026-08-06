@@ -4,6 +4,7 @@ import { getCase, type QuarantineCase } from '../api/queries'
 import { ScoreBadge } from '../components/ScoreBadge'
 import { SagaTimeline } from '../components/SagaTimeline'
 import { ReleaseButton } from '../components/ReleaseButton'
+import { ManualBlockButton } from '../components/ManualBlockButton'
 
 export function PlayerDetailPage() {
   const { caseId } = useParams<{ caseId: string }>()
@@ -28,7 +29,8 @@ export function PlayerDetailPage() {
     return <p className="p-6 text-sm text-gray-500">Carregando...</p>
   }
 
-  const canRelease = quarantineCase.status === 'BLOCKED' || quarantineCase.status === 'COMPENSATED'
+  const canRelease = ['BLOCKED', 'COMPENSATED', 'MANUALLY_BLOCKED'].includes(quarantineCase.status)
+  const canManualBlock = quarantineCase.status === 'COMPENSATED'
 
   return (
     <div className="mx-auto max-w-3xl p-6">
@@ -71,6 +73,17 @@ export function PlayerDetailPage() {
         </p>
       )}
 
+      {canManualBlock && (
+        <div className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-3">
+          <p className="text-sm font-medium text-amber-900">Aguardando bloqueio manual</p>
+          <p className="mt-1 text-sm text-amber-800">
+            O bloqueio automático falhou (Backend da Plataforma indisponível) e a SAGA compensou —
+            a marcação interna de quarentena foi revertida. Se você já bloqueou o jogador por outro
+            canal, confirme abaixo para fechar o caso.
+          </p>
+        </div>
+      )}
+
       <div className="mt-6">
         <h2 className="text-lg font-semibold text-gray-900">Linha do tempo da SAGA</h2>
         <div className="mt-2">
@@ -78,11 +91,10 @@ export function PlayerDetailPage() {
         </div>
       </div>
 
-      {canRelease && (
-        <div className="mt-6">
-          <ReleaseButton caseId={quarantineCase.case_id} onReleased={load} />
-        </div>
-      )}
+      <div className="mt-6 flex gap-2">
+        {canManualBlock && <ManualBlockButton caseId={quarantineCase.case_id} onConfirmed={load} />}
+        {canRelease && <ReleaseButton caseId={quarantineCase.case_id} onReleased={load} />}
+      </div>
     </div>
   )
 }

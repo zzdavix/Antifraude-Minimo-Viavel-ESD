@@ -6,14 +6,21 @@ from sqlalchemy.orm import Session
 
 from quarantine_service.models.db_models import QuarantineCaseModel
 
-TERMINAL_STATUSES = {"BLOCKED", "COMPENSATED", "RELEASED"}
-RELEASABLE_STATUSES = {"BLOCKED", "COMPENSATED"}
+TERMINAL_STATUSES = {"BLOCKED", "COMPENSATED", "RELEASED", "MANUALLY_BLOCKED"}
+RELEASABLE_STATUSES = {"BLOCKED", "COMPENSATED", "MANUALLY_BLOCKED"}
+MANUAL_BLOCKABLE_STATUSES = {"COMPENSATED"}
 
 
 class CaseNotReleasableError(Exception):
     def __init__(self, status: str) -> None:
         self.status = status
         super().__init__(f"case cannot be released from status {status}")
+
+
+class CaseNotManualBlockableError(Exception):
+    def __init__(self, status: str) -> None:
+        self.status = status
+        super().__init__(f"case cannot be manually blocked from status {status}")
 
 
 def upsert_case(
@@ -58,6 +65,32 @@ def get_queue_for_player(session: Session, player_id: str) -> list[QuarantineCas
         .order_by(QuarantineCaseModel.opened_at.desc())
     )
     return list(session.scalars(stmt))
+
+
+def manual_block_case(session: Session, case_id: uuid.UUID, *, analyst: str, notes: str) -> QuarantineCaseModel | None:
+    """Analista confirma que bloqueou o jogador por um canal fora do sistema
+    (ex.: ligou pro time de operações), depois que o bloqueio automático via
+    ACL/Circuit Breaker falhou (status COMPENSATED — ver ADR-002, caminho de
+    compensação). Não chama o Backend da Plataforma de novo."""
+    case = session.get(QuarantineCaseModel, case_id)
+    if case is None:
+        return None
+    if case.status not in MANUAL_BLOCKABLE_STATUSES:
+        raise CaseNotManualBlockableError(case.status)
+    now = datetime.now(timezone.utc)
+    case.status = "MANUALLY_BLOCKED"
+    case.closed_at = now
+    case.saga_state = [
+        *case.saga_state,
+        {
+            "step": "MANUAL_BLOCK_CONFIRMED",
+            "status": "OK",
+            "at": now.isoformat(),
+            "detail": f"confirmado por {analyst}: {notes}",
+        },
+    ]
+    session.flush()
+    return case
 
 
 def release_case(session: Session, case_id: uuid.UUID, *, analyst: str, reason: str) -> QuarantineCaseModel | None:
