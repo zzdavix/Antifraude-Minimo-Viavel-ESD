@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  scoring-service:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/scoring-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest tests/unit -q
+
+  quarantine-service:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/quarantine-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest tests/unit -q
+
+  notification-service:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/notification-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install
+      - run: npx jest
+      - run: npx nest build
+
+  admin-panel:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/admin-panel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install
+      - run: npm run test
+      - run: npm run build
+
+  integration:
+    runs-on: ubuntu-latest
+    needs: [scoring-service, quarantine-service, notification-service, admin-panel]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Start stack
+        run: docker compose up -d --build
+
+      - name: Wait for scoring-service and quarantine-service to be healthy
+        run: |
+          for i in $(seq 1 60); do
+            SCORING_STATUS=$(docker inspect -f '{{.State.Health.Status}}' antifraude-scoring-service 2>/dev/null || echo "unknown")
+            QUARANTINE_STATUS=$(docker inspect -f '{{.State.Health.Status}}' antifraude-quarantine-service 2>/dev/null || echo "unknown")
+            echo "scoring=$SCORING_STATUS quarantine=$QUARANTINE_STATUS"
+            if [ "$SCORING_STATUS" = "healthy" ] && [ "$QUARANTINE_STATUS" = "healthy" ]; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "timed out waiting for services to become healthy"
+          docker compose logs
+          exit 1
+
+      - name: Install test dependencies
+        run: |
+          pip install -r services/scoring-service/requirements.txt
+          pip install -r services/quarantine-service/requirements.txt
+
+      - name: Integration tests — scoring-service
+        working-directory: services/scoring-service
+        run: python -m pytest tests/integration -q -m integration
+
+      - name: Integration tests — quarantine-service
+        working-directory: services/quarantine-service
+        run: python -m pytest tests/integration -q -m integration
+
+      - name: Resilience tests — quarantine-service (Circuit Breaker + compensação da SAGA)
+        working-directory: services/quarantine-service
+        run: python -m pytest tests/resilience -q -m resilience
+
+      - name: Dump logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

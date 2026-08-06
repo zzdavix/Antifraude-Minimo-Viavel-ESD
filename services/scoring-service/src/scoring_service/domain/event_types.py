@@ -1,0 +1,9 @@
+from enum import StrEnum
+
+
+class PlayerEventType(StrEnum):
+    LOGIN = "LOGIN"
+    LOGOUT = "LOGOUT"
+    BET_PLACED = "BET_PLACED"
+    DEVICE_CHANGED = "DEVICE_CHANGED"
+    WITHDRAWAL_REQUESTED = "WITHDRAWAL_REQUESTED"

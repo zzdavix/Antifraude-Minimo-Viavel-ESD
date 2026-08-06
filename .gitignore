@@ -216,3 +216,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node / npm (notification-service, admin-panel)
+node_modules/
+npm-debug.log*
+*.tsbuildinfo
+
+# Vite / frontend build output
+.vite/
+
+# k6
+k6
+
+# macOS
+.DS_Store
