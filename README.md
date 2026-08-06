@@ -120,6 +120,7 @@ Documentados em detalhe nos ADRs correspondentes:
 
 - **Sem Unleash self-hosted** — Feature Flag implementado com tabela própria ([ADR-004](./docs/adr/ADR-004-feature-flag.md)).
 - **Sem Celery** — mensageria via Redis Streams puro ([ADR-006](./docs/adr/ADR-006-redis-streams.md)).
+- **Sem envio de e-mail no notification-service** — o alerta fica registrado como log estruturado + histórico consultável, sem SMTP/provedor externo ([ADR-007](./docs/adr/ADR-007-notification-sem-email.md)).
 - **Sem API Gateway dedicado** — `scoring-service` expõe `POST /api/v1/events` como entrada única, com API key simples (sem OAuth2/JWT completo).
 - **Sem OpenTelemetry/Grafana/Loki** — observabilidade via logging estruturado nos serviços; o próprio enunciado trata isso como diferencial, não obrigatório.
 - **Sem Alembic** — schema versionado via SQL numerado em `infra/postgres/init/`.
