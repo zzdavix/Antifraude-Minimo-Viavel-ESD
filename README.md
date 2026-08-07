@@ -133,7 +133,7 @@ ver seção abaixo.
 
 ## Ferramentas de IA utilizadas
 
-**Ferramenta: ** Claude Code (Claude Sonnet 5, Anthropic), via CLI, usado diretamente no repositório local.
+**Ferramenta:** Claude Code (Claude Sonnet 5, Anthropic), via CLI, usado diretamente no repositório local.
 
 **Em quais partes atuou:**
 Utilizada como principal gerador de códigos para o projeto. Grupo trabalhou principalmente como um revisor de código gerado, garantindo que atendia ao que era proposto.
