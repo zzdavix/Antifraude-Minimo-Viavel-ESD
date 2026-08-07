@@ -5,12 +5,7 @@ comportamento suspeito (bots, multi-conta, conluio coordenado, multi-dispositivo
 coloca jogadores em quarentena automaticamente, com possibilidade de revisão manual por um
 analista.
 
-Projeto da disciplina de Engenharia de Sistemas Distribuídos 2026.1 — ver [CONTEXT.md](./CONTEXT.md)
-para o contexto completo do projeto e [docs/adr/](./docs/adr/) para todas as decisões
-arquiteturais.
-
-**Vídeo da apresentação:** _(adicionar link do YouTube unlisted / Google Drive aqui antes da
-entrega final)_
+Projeto da disciplina de Engenharia de Sistemas Distribuídos 2026.1 
 
 ---
 
@@ -124,12 +119,6 @@ Documentados em detalhe nos ADRs correspondentes:
 - **Sem API Gateway dedicado** — `scoring-service` expõe `POST /api/v1/events` como entrada única, com API key simples (sem OAuth2/JWT completo).
 - **Sem OpenTelemetry/Grafana/Loki** — observabilidade via logging estruturado nos serviços; o próprio enunciado trata isso como diferencial, não obrigatório.
 - **Sem Alembic** — schema versionado via SQL numerado em `infra/postgres/init/`.
-
-## Divisão de responsabilidades
-
-Ver [CONTEXT.md](./CONTEXT.md#9-divisão-de-responsabilidades) para a divisão original por
-integrante. O código deste commit foi gerado com assistência intensiva de IA sob prazo apertado —
-ver seção abaixo.
 
 ## Ferramentas de IA utilizadas
 
